@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { jwtService, JwtPayload } from '../utils/jwt';
-import { AppError } from '../utils/appError';
+import { AppError } from '../utils/AppError';
 
 declare global {
   namespace Express {

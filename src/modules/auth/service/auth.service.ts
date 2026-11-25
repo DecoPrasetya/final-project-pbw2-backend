@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../../lib/prisma';
-import { AppError } from '../../../utils/appError';
+import { AppError } from '../../../utils/AppError';
 import { jwtService } from '../../../utils/jwt';
 import type { LoginParamsPayload, RegisterParamsPayload } from '../auth';
 

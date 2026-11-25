@@ -10,13 +10,29 @@ import type {
 export class ForumService {
   async createForum(payload: CreateForumPayload) {
     const slug = slugify(payload.title) + '-' + Date.now().toString(36);
-    return prisma.forum.create({ data: { ...payload, slug } });
+    return prisma.forum.create({
+      data: { ...payload, slug },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        description: true,
+        createdAt: true,
+      },
+    });
   }
 
   async listForums() {
     return prisma.forum.findMany({
       orderBy: { createdAt: 'desc' },
-      include: { _count: { select: { posts: true } } },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        description: true,
+        createdAt: true,
+        _count: { select: { posts: true } },
+      },
     });
   }
 
@@ -38,7 +54,10 @@ export class ForumService {
   }
 
   async createPost(forumId: string, authorId: string, payload: CreatePostPayload) {
-    const forum = await prisma.forum.findUnique({ where: { id: forumId } });
+    const forum = await prisma.forum.findUnique({
+      where: { id: forumId },
+      select: { id: true },
+    });
     if (!forum) throw new AppError(404, 'Forum not found');
     return prisma.forumPost.create({
       data: { forumId, authorId, content: payload.content },
@@ -62,7 +81,10 @@ export class ForumService {
   }
 
   async createReply(postId: string, authorId: string, payload: CreateReplyPayload) {
-    const post = await prisma.forumPost.findUnique({ where: { id: postId } });
+    const post = await prisma.forumPost.findUnique({
+      where: { id: postId },
+      select: { id: true },
+    });
     if (!post) throw new AppError(404, 'Post not found');
     return prisma.forumReply.create({
       data: { postId, authorId, content: payload.content },
@@ -71,13 +93,19 @@ export class ForumService {
   }
 
   async deletePost(postId: string) {
-    const post = await prisma.forumPost.findUnique({ where: { id: postId } });
+    const post = await prisma.forumPost.findUnique({
+      where: { id: postId },
+      select: { id: true },
+    });
     if (!post) throw new AppError(404, 'Post not found');
     await prisma.forumPost.delete({ where: { id: postId } });
   }
 
   async deleteReply(replyId: string) {
-    const reply = await prisma.forumReply.findUnique({ where: { id: replyId } });
+    const reply = await prisma.forumReply.findUnique({
+      where: { id: replyId },
+      select: { id: true },
+    });
     if (!reply) throw new AppError(404, 'Reply not found');
     await prisma.forumReply.delete({ where: { id: replyId } });
   }

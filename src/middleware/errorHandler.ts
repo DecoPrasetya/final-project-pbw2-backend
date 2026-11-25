@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { AppError } from '../utils/appError';
+import { AppError } from '../utils/AppError';
 import { ZodError } from 'zod';
 
 export function errorHandler(

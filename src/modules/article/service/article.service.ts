@@ -13,13 +13,21 @@ export class ArticleService {
     return prisma.article.create({
       data: { ...payload, slug, authorId },
       select: {
-        id: true, title: true, slug: true, excerpt: true, published: true, createdAt: true,
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        published: true,
+        createdAt: true,
       },
     });
   }
 
   async update(id: string, payload: UpdateArticlePayload) {
-    const exists = await prisma.article.findUnique({ where: { id } });
+    const exists = await prisma.article.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!exists) throw new AppError(404, 'Article not found');
     return prisma.article.update({
       where: { id },
@@ -29,7 +37,10 @@ export class ArticleService {
   }
 
   async remove(id: string) {
-    const exists = await prisma.article.findUnique({ where: { id } });
+    const exists = await prisma.article.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!exists) throw new AppError(404, 'Article not found');
     await prisma.article.delete({ where: { id } });
   }
@@ -58,7 +69,12 @@ export class ArticleService {
         take: query.limit,
         orderBy: { createdAt: 'desc' },
         select: {
-          id: true, title: true, slug: true, excerpt: true, coverImage: true, createdAt: true,
+          id: true,
+          title: true,
+          slug: true,
+          excerpt: true,
+          coverImage: true,
+          createdAt: true,
         },
       }),
       prisma.article.count({ where }),

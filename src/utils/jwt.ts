@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
-import { AppError } from './appError';
+import { AppError } from './AppError';
 
 export type JwtPayload = {
   sub: string;

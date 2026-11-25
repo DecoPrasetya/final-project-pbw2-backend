@@ -5,6 +5,11 @@ import { globalLimiter } from './middleware/rateLimiter';
 import { errorHandler } from './middleware/errorHandler';
 
 import authRouter from './modules/auth/router/auth.router';
+import userRouter from './modules/user/router/user.router';
+import articleRouter from './modules/article/router/article.router';
+import mediaRouter from './modules/media/router/media.router';
+import quizRouter from './modules/quiz/router/quiz.router';
+import forumRouter from './modules/forum/router/forum.router';
 
 const app = express();
 
@@ -17,6 +22,11 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/auth', authRouter);
+app.use('/user', userRouter);
+app.use('/articles', articleRouter);
+app.use('/media', mediaRouter);
+app.use('/quizzes', quizRouter);
+app.use('/forum', forumRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: 'Endpoint not found' });

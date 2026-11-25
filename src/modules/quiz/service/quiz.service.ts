@@ -1,3 +1,4 @@
+import { Prisma, Question, AnswerOption } from '@prisma/client';
 import { prisma } from '../../../lib/prisma';
 import { AppError } from '../../../utils/AppError';
 import type {
@@ -6,9 +7,11 @@ import type {
   UpdateQuizPayload,
 } from '../quiz';
 
+type QuestionWithOptions = Question & { options: AnswerOption[] };
+
 export class QuizService {
   async create(creatorId: string, payload: CreateQuizPayload) {
-    return prisma.$transaction(async (tx) => {
+    return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const quiz = await tx.quiz.create({
         data: {
           title: payload.title,
@@ -41,7 +44,10 @@ export class QuizService {
   }
 
   async update(id: string, payload: UpdateQuizPayload) {
-    const exists = await prisma.quiz.findUnique({ where: { id } });
+    const exists = await prisma.quiz.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!exists) throw new AppError(404, 'Quiz not found');
     return prisma.quiz.update({
       where: { id },
@@ -51,7 +57,10 @@ export class QuizService {
   }
 
   async remove(id: string) {
-    const exists = await prisma.quiz.findUnique({ where: { id } });
+    const exists = await prisma.quiz.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!exists) throw new AppError(404, 'Quiz not found');
     await prisma.quiz.delete({ where: { id } });
   }
@@ -61,7 +70,10 @@ export class QuizService {
       where: { published: true },
       orderBy: { createdAt: 'desc' },
       select: {
-        id: true, title: true, description: true, createdAt: true,
+        id: true,
+        title: true,
+        description: true,
+        createdAt: true,
         _count: { select: { questions: true, attempts: true } },
       },
     });
@@ -96,7 +108,11 @@ export class QuizService {
     });
     if (!quiz || !quiz.published) throw new AppError(404, 'Quiz not found');
 
-    const questionMap = new Map(quiz.questions.map((q) => [q.id, q]));
+    const questionMap = new Map<string, QuestionWithOptions>();
+    for (const q of quiz.questions) {
+      questionMap.set(q.id, q);
+    }
+
     let score = 0;
     let totalPoints = 0;
 
@@ -108,7 +124,13 @@ export class QuizService {
       isCorrect: boolean;
     }> = [];
 
+    const questionIds = new Set<string>();
     for (const ans of payload.answers) {
+      if (questionIds.has(ans.questionId)) {
+        throw new AppError(400, `Duplicate answer for question ${ans.questionId}`);
+      }
+      questionIds.add(ans.questionId);
+
       const question = questionMap.get(ans.questionId);
       if (!question) throw new AppError(400, `Question ${ans.questionId} not found in quiz`);
 
@@ -123,7 +145,7 @@ export class QuizService {
       });
     }
 
-    const attempt = await prisma.$transaction(async (tx) => {
+    const attempt = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const created = await tx.quizAttempt.create({
         data: {
           quizId,
