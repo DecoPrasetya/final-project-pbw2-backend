@@ -17,6 +17,10 @@ app.use(security);
 app.use(parser);
 app.use(globalLimiter);
 
+app.get('/', (req, res) => {
+  res.json({ success: true, message: 'Welcome to the SDG7 Learn Backend' });
+});
+
 app.get('/health', (_req, res) => {
   res.json({ success: true, data: { status: 'ok', timestamp: new Date().toISOString() } });
 });
