@@ -63,6 +63,15 @@ export class ArticleController {
       next(error);
     }
   }
+
+  async getForAdmin(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await articleService.getByIdForAdmin(req.params.id);
+      res.json({ success: true, data });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const articleController = new ArticleController();

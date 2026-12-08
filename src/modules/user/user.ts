@@ -8,9 +8,12 @@ export const UpdateProfileParamsSchema = z.object({
     .max(100, 'Name must be at most 100 characters long')
     .optional(),
   avatar: z
-    .string({ message: 'Avatar must be a string' })
-    .trim()
-    .url('Avatar must be a valid URL')
+    .union([
+      z.string({ message: 'Avatar must be a string' }).trim().url('Avatar must be a valid URL'),
+      z.literal(''),
+      z.null(),
+    ])
+    .transform((val) => (val === '' ? null : val))
     .optional(),
 });
 export type UpdateProfilePayload = z.infer<typeof UpdateProfileParamsSchema>;

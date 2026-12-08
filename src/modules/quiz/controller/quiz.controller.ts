@@ -36,6 +36,15 @@ export class QuizController {
     }
   }
 
+  async listAdmin(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await quizService.listAllForAdmin();
+      res.json({ success: true, data });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getForAdmin(req: Request, res: Response, next: NextFunction) {
     try {
       const data = await quizService.getById(req.params.id, true);

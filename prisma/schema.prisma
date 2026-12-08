@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ========================
@@ -27,19 +28,22 @@ enum MediaType {
 // ========================
 
 model User {
-  id        String   @id @default(cuid())
-  name      String   @db.VarChar(100)
-  email     String   @unique @db.VarChar(150)
-  password  String   @db.VarChar(255)
-  role      Role     @default(USER)
-  avatar    String?  @db.VarChar(255)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                         String    @id @default(cuid())
+  name                       String    @db.VarChar(100)
+  email                      String    @unique @db.VarChar(150)
+  password                   String    @db.VarChar(255)
+  role                       Role      @default(USER)
+  avatar                     String?   @db.VarChar(255)
+  emailVerified              Boolean   @default(true)
+  verificationTokenHash      String?   @unique @db.VarChar(64)
+  verificationTokenExpiresAt DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
 
-  articles      Article[]
-  quizAttempts  QuizAttempt[]
-  forumPosts    ForumPost[]
-  forumReplies  ForumReply[]
+  articles     Article[]
+  quizAttempts QuizAttempt[]
+  forumPosts   ForumPost[]
+  forumReplies ForumReply[]
 
   @@index([email])
 }
@@ -49,18 +53,18 @@ model User {
 // ========================
 
 model Article {
-  id          String   @id @default(cuid())
-  title       String   @db.VarChar(200)
-  slug        String   @unique @db.VarChar(220)
-  excerpt     String?  @db.Text
-  content     String   @db.LongText
-  coverImage  String?  @db.VarChar(255)
-  published   Boolean  @default(false)
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
-  media       Media[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  title      String   @db.VarChar(200)
+  slug       String   @unique @db.VarChar(220)
+  excerpt    String?  @db.Text
+  content    String
+  coverImage String?  @db.VarChar(255)
+  published  Boolean  @default(false)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  media      Media[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([slug])
   @@index([published])

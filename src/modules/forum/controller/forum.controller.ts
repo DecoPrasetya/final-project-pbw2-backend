@@ -66,7 +66,7 @@ export class ForumController {
 
   async deletePost(req: Request, res: Response, next: NextFunction) {
     try {
-      await forumService.deletePost(req.params.postId);
+      await forumService.deletePost(req.params.postId, req.user!);
       res.json({ success: true, message: 'Post deleted' });
     } catch (error) {
       next(error);
@@ -75,7 +75,7 @@ export class ForumController {
 
   async deleteReply(req: Request, res: Response, next: NextFunction) {
     try {
-      await forumService.deleteReply(req.params.replyId);
+      await forumService.deleteReply(req.params.replyId, req.user!);
       res.json({ success: true, message: 'Reply deleted' });
     } catch (error) {
       next(error);

@@ -26,11 +26,11 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/auth', authRouter);
-app.use('/user', userRouter);
+app.use(['/user', '/users'], userRouter);
 app.use('/articles', articleRouter);
 app.use('/media', mediaRouter);
 app.use('/quizzes', quizRouter);
-app.use('/forum', forumRouter);
+app.use(['/forum', '/forums'], forumRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: 'Endpoint not found' });

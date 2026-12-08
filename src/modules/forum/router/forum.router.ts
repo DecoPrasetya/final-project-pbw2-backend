@@ -12,7 +12,7 @@ router.post('/', authenticate, requireRole('ADMIN'), forumController.createForum
 router.post('/:forumId/posts', authenticate, forumController.createPost.bind(forumController));
 router.post('/posts/:postId/replies', authenticate, forumController.createReply.bind(forumController));
 
-router.delete('/posts/:postId', authenticate, requireRole('ADMIN'), forumController.deletePost.bind(forumController));
-router.delete('/replies/:replyId', authenticate, requireRole('ADMIN'), forumController.deleteReply.bind(forumController));
+router.delete('/posts/:postId', authenticate, forumController.deletePost.bind(forumController));
+router.delete('/replies/:replyId', authenticate, forumController.deleteReply.bind(forumController));
 
 export default router;

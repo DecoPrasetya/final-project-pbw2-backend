@@ -22,7 +22,7 @@ export class UserService {
 
   async listUsers() {
     return prisma.user.findMany({
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+      select: { id: true, name: true, email: true, role: true, avatar: true, createdAt: true },
       orderBy: { createdAt: 'desc' },
     });
   }

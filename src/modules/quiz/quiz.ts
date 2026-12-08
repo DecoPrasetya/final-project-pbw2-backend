@@ -70,6 +70,7 @@ export const UpdateQuizParamsSchema = z.object({
     .max(1000, 'Description must be at most 1000 characters long')
     .optional(),
   published: z.boolean({ message: 'Published must be a boolean' }).optional(),
+  questions: z.array(QuestionInputSchema).min(1, 'At least one question is required').optional(),
 });
 export type UpdateQuizPayload = z.infer<typeof UpdateQuizParamsSchema>;
 

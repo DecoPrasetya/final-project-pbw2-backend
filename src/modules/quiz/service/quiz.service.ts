@@ -1,15 +1,43 @@
 import { Prisma, Question, AnswerOption } from '@prisma/client';
 import { prisma } from '../../../lib/prisma';
 import { AppError } from '../../../utils/AppError';
+import { getCache, setCache, delCache } from '../../../utils/redis';
 import type {
   CreateQuizPayload,
   SubmitQuizAttemptPayload,
   UpdateQuizPayload,
 } from '../quiz';
 
+const QUIZ_LIST_TTL = 60;
+
 type QuestionWithOptions = Question & { options: AnswerOption[] };
 
 export class QuizService {
+  private async createQuestions(
+    tx: Prisma.TransactionClient,
+    quizId: string,
+    questions: CreateQuizPayload['questions']
+  ) {
+    for (const q of questions) {
+      const question = await tx.question.create({
+        data: {
+          quizId,
+          questionText: q.questionText,
+          order: q.order,
+          points: q.points,
+        },
+      });
+      await tx.answerOption.createMany({
+        data: q.options.map((o) => ({
+          questionId: question.id,
+          optionText: o.optionText,
+          isCorrect: o.isCorrect,
+          order: o.order,
+        })),
+      });
+    }
+  }
+
   async create(creatorId: string, payload: CreateQuizPayload) {
     return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const quiz = await tx.quiz.create({
@@ -21,24 +49,8 @@ export class QuizService {
         },
       });
 
-      for (const q of payload.questions) {
-        const question = await tx.question.create({
-          data: {
-            quizId: quiz.id,
-            questionText: q.questionText,
-            order: q.order,
-            points: q.points,
-          },
-        });
-        await tx.answerOption.createMany({
-          data: q.options.map((o) => ({
-            questionId: question.id,
-            optionText: o.optionText,
-            isCorrect: o.isCorrect,
-            order: o.order,
-          })),
-        });
-      }
+      await this.createQuestions(tx, quiz.id, payload.questions);
+      await delCache('quizzes:list').catch(() => {});
       return quiz;
     });
   }
@@ -49,11 +61,23 @@ export class QuizService {
       select: { id: true },
     });
     if (!exists) throw new AppError(404, 'Quiz not found');
-    return prisma.quiz.update({
-      where: { id },
-      data: payload,
-      select: { id: true, title: true, published: true, updatedAt: true },
+
+    const { questions, ...meta } = payload;
+
+    const updated = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      if (questions) {
+        await tx.question.deleteMany({ where: { quizId: id } });
+        await this.createQuestions(tx, id, questions);
+      }
+
+      return tx.quiz.update({
+        where: { id },
+        data: meta,
+        select: { id: true, title: true, published: true, updatedAt: true },
+      });
     });
+    await delCache('quizzes:list').catch(() => {});
+    return updated;
   }
 
   async remove(id: string) {
@@ -63,16 +87,36 @@ export class QuizService {
     });
     if (!exists) throw new AppError(404, 'Quiz not found');
     await prisma.quiz.delete({ where: { id } });
+    await delCache('quizzes:list').catch(() => {});
   }
 
   async list() {
-    return prisma.quiz.findMany({
+    const cached = await getCache<object[]>('quizzes:list').catch(() => null);
+    if (cached) return cached;
+
+    const quizzes = await prisma.quiz.findMany({
       where: { published: true },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
         title: true,
         description: true,
+        createdAt: true,
+        _count: { select: { questions: true, attempts: true } },
+      },
+    });
+    await setCache('quizzes:list', quizzes, QUIZ_LIST_TTL).catch(() => {});
+    return quizzes;
+  }
+
+  async listAllForAdmin() {
+    return prisma.quiz.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        published: true,
         createdAt: true,
         _count: { select: { questions: true, attempts: true } },
       },

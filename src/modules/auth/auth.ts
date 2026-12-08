@@ -19,6 +19,16 @@ export const RegisterParamsSchema = z.object({
 });
 export type RegisterParamsPayload = z.infer<typeof RegisterParamsSchema>;
 
+export const VerifyEmailSchema = z.object({
+  token: z.string().min(1, 'Token verifikasi wajib diisi'),
+});
+export type VerifyEmailPayload = z.infer<typeof VerifyEmailSchema>;
+
+export const ResendVerificationSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
+});
+export type ResendVerificationPayload = z.infer<typeof ResendVerificationSchema>;
+
 export const LoginParamsSchema = z.object({
   email: z
     .string({ message: 'Email must be a string' })

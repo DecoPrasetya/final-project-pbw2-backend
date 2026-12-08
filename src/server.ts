@@ -5,7 +5,7 @@ import { prisma } from './lib/prisma';
 async function bootstrap() {
   try {
     await prisma.$connect();
-    console.log('✅ Connected to MySQL via Prisma');
+    console.log('✅ Connected to PostgreSQL via Prisma');
 
     app.listen(env.PORT, () => {
       console.log(`🚀 SDG7Learn API listening on http://localhost:${env.PORT}`);
