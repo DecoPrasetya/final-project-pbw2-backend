@@ -16,6 +16,7 @@ const EnvSchema = z.object({
   MAIL_HOST: z.string().min(1),
   MAIL_PORT: z.coerce.number().int().positive().default(587),
   MAIL_USER: z.string().email(),
+  MAIL_FROM: z.string().email(),
   MAIL_PASS: z.string().optional().default(''),
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),
   CORS_ORIGIN: z.string().url().default('http://localhost:5173'),

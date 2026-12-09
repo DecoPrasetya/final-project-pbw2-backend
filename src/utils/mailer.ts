@@ -34,7 +34,7 @@ export async function sendMail(to: string, subject: string, html: string): Promi
     return;
   }
 
-  const sender = `"SDG7Learn" <${env.MAIL_USER}>`;
+  const sender = `"SDG 7 Learn System" <${env.MAIL_FROM}>`;
 
   try {
     const info = await transporter.sendMail({
