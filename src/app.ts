@@ -13,6 +13,9 @@ import forumRouter from './modules/forum/router/forum.router';
 
 const app = express();
 
+// Vercel sits in front of the Express function and forwards the client IP.
+app.set('trust proxy', 1);
+
 app.use(security);
 app.use(parser);
 app.use(globalLimiter);
