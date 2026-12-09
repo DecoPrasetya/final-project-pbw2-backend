@@ -15,6 +15,7 @@ const app = express();
 
 // Vercel sits in front of the Express function and forwards the client IP.
 app.set('trust proxy', 1);
+console.info('[DEPLOY-DIAG] proxy-config-v1', { trustProxy: 1 });
 
 app.use(security);
 app.use(parser);

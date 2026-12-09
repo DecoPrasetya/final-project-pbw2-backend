@@ -6,6 +6,14 @@ async function bootstrap() {
   try {
     await prisma.$connect();
     console.log('✅ Connected to PostgreSQL via Prisma');
+    console.info('[DEPLOY-DIAG] runtime-config-v1', {
+      commit: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local',
+      nodeEnv: env.NODE_ENV,
+      mailHost: env.MAIL_HOST,
+      mailPort: env.MAIL_PORT,
+      mailFrom: env.MAIL_FROM,
+      trustProxy: 1,
+    });
 
     app.listen(env.PORT, () => {
       console.log(`🚀 SDG7Learn API listening on http://localhost:${env.PORT}`);

@@ -40,7 +40,11 @@ export class AuthService {
     try {
       await sendVerificationEmail(user.email, user.name, token);
     } catch (error) {
-      console.error('[authService] Verification email delivery failed:', error);
+      const mailError = error as NodeJS.ErrnoException;
+      console.error('[AUTH-EMAIL-DELIVERY-FAILED]', {
+        code: mailError.code ?? 'UNKNOWN',
+        message: mailError.message,
+      });
       throw new AppError(502, 'Akun sudah dibuat, tetapi email verifikasi belum terkirim. Silakan kirim ulang email aktivasi.');
     }
     return { email: user.email, message: 'Pendaftaran berhasil. Periksa email untuk mengaktifkan akun.' };

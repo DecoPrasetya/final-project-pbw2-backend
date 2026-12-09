@@ -45,7 +45,14 @@ export async function sendMail(to: string, subject: string, html: string): Promi
     });
     console.log(`[mailer] Email sent successfully to ${to} (MessageId: ${info.messageId})`);
   } catch (error) {
-    console.error(`[mailer] Failed to send email to ${to}:`, error);
+    const smtpError = error as NodeJS.ErrnoException & { address?: string; port?: number };
+    console.error('[MAILER-ERROR][SMTP_SEND_FAILED]', {
+      code: smtpError.code ?? 'UNKNOWN',
+      syscall: smtpError.syscall,
+      address: smtpError.address,
+      port: smtpError.port ?? env.MAIL_PORT,
+      message: smtpError.message,
+    });
     throw error;
   }
 }
