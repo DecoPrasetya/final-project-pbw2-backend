@@ -18,8 +18,11 @@ const EnvSchema = z.object({
   MAIL_USER: z.string().email(),
   MAIL_FROM: z.string().email(),
   MAIL_PASS: z.string().optional().default(''),
-  FRONTEND_URL: z.string().url().default('http://localhost:5173'),
-  CORS_ORIGIN: z.string().url().default('http://localhost:5173'),
+  FRONTEND_URL: z.string().url().default('http://localhost:3000'),
+  CORS_ORIGIN: z.string().url().default('http://localhost:3000'),
+  SUPABASE_URL: z.string().url().transform((value) => value.replace(/\/rest\/v1\/?$/, '')).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(''),
+  SUPABASE_STORAGE_BUCKET: z.string().min(1).default('sdg7learn-media'),
 });
 
 export const env = EnvSchema.parse(process.env);

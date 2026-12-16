@@ -19,6 +19,7 @@ export const CreateArticleParamsSchema = z.object({
     .string({ message: 'Cover image must be a string' })
     .trim()
     .url('Cover image must be a valid URL')
+    .nullable()
     .optional(),
   published: z.boolean({ message: 'Published must be a boolean' }).optional(),
 });

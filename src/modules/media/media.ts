@@ -18,3 +18,6 @@ export const CreateMediaParamsSchema = z.object({
     .optional(),
 });
 export type CreateMediaPayload = z.infer<typeof CreateMediaParamsSchema>;
+
+export const UpdateMediaParamsSchema = CreateMediaParamsSchema.partial();
+export type UpdateMediaPayload = z.infer<typeof UpdateMediaParamsSchema>;

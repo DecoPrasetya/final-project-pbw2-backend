@@ -1,6 +1,7 @@
 import { prisma } from '../../../lib/prisma';
 import { AppError } from '../../../utils/AppError';
 import { slugify } from '../../../utils/tokenizer';
+import { deletePublicImageByUrl, isManagedPublicImageUrl } from '../../../utils/supabaseStorage';
 import { getCache, setCache, delCache } from '../../../utils/redis';
 import type {
   CreateArticlePayload,
@@ -13,6 +14,9 @@ const ARTICLE_DETAIL_TTL = 120;
 
 export class ArticleService {
   async create(authorId: string, payload: CreateArticlePayload) {
+    if (payload.coverImage && !isManagedPublicImageUrl(payload.coverImage)) {
+      throw new AppError(400, 'Gambar sampul harus diunggah melalui form.');
+    }
     const slug = slugify(payload.title) + '-' + Date.now().toString(36);
     const article = await prisma.article.create({
       data: { ...payload, slug, authorId },
@@ -31,9 +35,12 @@ export class ArticleService {
   }
 
   async update(id: string, payload: UpdateArticlePayload) {
+    if (payload.coverImage && !isManagedPublicImageUrl(payload.coverImage)) {
+      throw new AppError(400, 'Gambar sampul harus diunggah melalui form.');
+    }
     const exists = await prisma.article.findUnique({
       where: { id },
-      select: { id: true, slug: true },
+      select: { id: true, slug: true, coverImage: true },
     });
     if (!exists) throw new AppError(404, 'Article not found');
     const updated = await prisma.article.update({
@@ -41,6 +48,9 @@ export class ArticleService {
       data: payload,
       select: { id: true, title: true, slug: true, published: true, updatedAt: true },
     });
+    if (payload.coverImage !== undefined && exists.coverImage && exists.coverImage !== payload.coverImage) {
+      await deletePublicImageByUrl(exists.coverImage).catch((error) => console.error('[ARTICLE][COVER_CLEANUP_FAILED]', error));
+    }
     // Invalidate detail + list caches
     await Promise.all([
       delCache(`articles:detail:${exists.slug}`),
@@ -52,10 +62,11 @@ export class ArticleService {
   async remove(id: string) {
     const exists = await prisma.article.findUnique({
       where: { id },
-      select: { id: true, slug: true },
+      select: { id: true, slug: true, coverImage: true },
     });
     if (!exists) throw new AppError(404, 'Article not found');
     await prisma.article.delete({ where: { id } });
+    if (exists.coverImage) await deletePublicImageByUrl(exists.coverImage).catch((error) => console.error('[ARTICLE][COVER_CLEANUP_FAILED]', error));
     await Promise.all([
       delCache(`articles:detail:${exists.slug}`),
       delCache('articles:list:*'),
